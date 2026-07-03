@@ -19,7 +19,24 @@
     --clay:#B65F4E;
     --line:#DCD5C3;
     --check-bg:#FFFFFF;
+    --dot: rgba(46,43,38,.05);
     --shadow: 0 1px 0 rgba(46,43,38,.04), 0 8px 20px -12px rgba(46,43,38,.25);
+  }
+
+  :root[data-accent="clay"]{ --sage:#C17A5D; --sage-deep:#9B5A3B; }
+  :root[data-accent="mustard"]{ --sage:#B98B2E; --sage-deep:#8C6A1E; }
+  :root[data-accent="plum"]{ --sage:#7E5A93; --sage-deep:#5D4169; }
+  :root[data-accent="ocean"]{ --sage:#4C7A9C; --sage-deep:#335B76; }
+
+  :root[data-mode="dark"]{
+    --paper:#211E19;
+    --paper-2:#2A261F;
+    --paper-3:#332E26;
+    --ink:#F1ECE1;
+    --ink-soft:#B7AF9D;
+    --line:#463F33;
+    --check-bg:#2A261F;
+    --dot: rgba(255,255,255,.045);
   }
 
   *{box-sizing:border-box;}
@@ -29,10 +46,11 @@
     font-family:'Manrope', sans-serif;
     color:var(--ink);
     background:
-      radial-gradient(circle at 1px 1px, rgba(46,43,38,.05) 1px, transparent 1.6px) 0 0/22px 22px,
+      radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.6px) 0 0/22px 22px,
       var(--paper);
     min-height:100vh;
     padding-bottom:80px;
+    transition:background-color .2s ease, color .2s ease;
   }
 
   header{
@@ -59,9 +77,23 @@
     margin:4px 2px 0;
     color:var(--ink-soft);
     font-size:14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
   }
 
-  .toolbar{display:flex; gap:8px; flex-wrap:wrap;}
+  .sync-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:#B4AC98;
+    display:inline-block;
+    transition:background .2s ease;
+  }
+  .sync-dot.ok{background:var(--sage);}
+  .sync-dot.err{background:var(--clay);}
+  .sync-dot.busy{background:var(--mustard); animation:pulse 1s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.35;}}
+
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:flex-start;}
 
   button{
     font-family:'Manrope', sans-serif;
@@ -90,6 +122,17 @@
   }
   .btn-ghost:hover{border-color:var(--ink-soft); color:var(--ink);}
 
+  .btn-icon{
+    background:transparent;
+    border:1.5px solid var(--line);
+    color:var(--ink-soft);
+    width:42px; height:42px;
+    border-radius:10px;
+    font-size:18px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .btn-icon:hover{border-color:var(--ink-soft); color:var(--ink);}
+
   .btn-small{
     background:none;
     border:1px solid var(--line);
@@ -100,6 +143,32 @@
   }
   .btn-small:hover{border-color:var(--sage); color:var(--sage-deep);}
   .btn-small.danger:hover{border-color:var(--clay); color:var(--clay);}
+
+  /* Settings popover */
+  .settings-wrap{position:relative;}
+  .settings-popover{
+    position:absolute; top:calc(100% + 8px); right:0;
+    background:var(--paper); border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 20px 50px -18px rgba(0,0,0,.35);
+    padding:16px 18px; width:230px;
+    display:none; z-index:60;
+  }
+  .settings-popover.open{display:block;}
+  .settings-title{
+    font-family:'Caveat', cursive; font-size:18px; font-weight:700; color:var(--sage-deep); margin-bottom:8px;
+  }
+  .swatches{display:flex; gap:8px; flex-wrap:wrap;}
+  .swatch{
+    width:28px; height:28px; border-radius:50%; border:2px solid transparent; padding:0; cursor:pointer;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+  }
+  .swatch.active{border-color:var(--ink);}
+  .mode-toggle{display:flex; gap:6px; margin-top:2px;}
+  .mode-btn{
+    flex:1; background:var(--paper-2); border:1px solid var(--line); color:var(--ink-soft);
+    padding:8px 6px; border-radius:8px; font-size:12.5px; font-weight:700;
+  }
+  .mode-btn.active{background:var(--sage-deep); color:#fff; border-color:var(--sage-deep);}
 
   /* Tabs */
   .tabs{
@@ -204,12 +273,12 @@
   }
   .create-panel input[type=text]{
     width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:9px;
-    font-family:'Manrope', sans-serif; font-size:15px; outline:none; background:#fff;
+    font-family:'Manrope', sans-serif; font-size:15px; outline:none; background:var(--check-bg); color:var(--ink);
   }
   .create-panel input[type=text]:focus{border-color:var(--sage);}
   .create-panel textarea{
     width:100%; min-height:96px; padding:10px 12px; border:1.5px solid var(--line); border-radius:9px;
-    font-family:'Manrope', sans-serif; font-size:14.5px; outline:none; resize:vertical; line-height:1.5; background:#fff;
+    font-family:'Manrope', sans-serif; font-size:14.5px; outline:none; resize:vertical; line-height:1.5; background:var(--check-bg); color:var(--ink);
   }
   .create-panel textarea:focus{border-color:var(--sage);}
   .create-actions{display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:12px;}
@@ -294,7 +363,18 @@
   .stats-line b{color:var(--sage-deep);}
   .stats-line .not-done{color:var(--clay); font-weight:700;}
 
+  .filter-bar{display:flex; gap:6px; margin:0 0 14px; flex-wrap:wrap;}
+  .filter-btn{
+    background:var(--check-bg); border:1px solid var(--line); color:var(--ink-soft);
+    padding:5px 10px; border-radius:20px; font-size:11.5px; font-weight:700;
+    display:flex; align-items:center; gap:5px;
+  }
+  .filter-btn span{background:var(--paper-3); color:var(--ink-soft); border-radius:10px; padding:0 6px; font-size:10.5px;}
+  .filter-btn.active{background:var(--sage-deep); color:#fff; border-color:var(--sage-deep);}
+  .filter-btn.active span{background:rgba(255,255,255,.25); color:#fff;}
+
   .items{list-style:none; margin:0; padding:0;}
+  .empty-filter{list-style:none; color:var(--ink-soft); font-size:13px; padding:14px 0; text-align:center;}
 
   .item{
     border-bottom:1px dashed var(--line);
@@ -371,8 +451,20 @@
     text-decoration-style:dotted;
   }
   .item-sub button:hover{color:var(--sage-deep);}
-  .item-sub .has-note{color:var(--mustard); text-decoration-style:solid;}
   .item-note-static{font-style:italic; color:var(--ink-soft);}
+
+  .note-preview{
+    margin-top:6px;
+    background:var(--paper-3);
+    border:1px dashed var(--line);
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:12.5px;
+    font-style:italic;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .note-preview:hover{border-color:var(--sage); color:var(--ink);}
 
   .item-del{
     flex:0 0 auto;
@@ -396,13 +488,12 @@
     font-family:'Manrope', sans-serif;
     font-size:13px;
     color:var(--ink);
-    background:#fff;
-    border:1px solid var(--line);
+    background:var(--check-bg);
+    border:1px solid var(--sage);
     border-radius:8px;
     padding:8px 10px;
     outline:none;
   }
-  .note-box textarea:focus{border-color:var(--sage);}
 
   .quick-add{
     display:flex;
@@ -457,6 +548,7 @@
     .tabs, .subtabs{padding:0 16px;}
     main{padding:14px 16px 30px;}
     .brand h1{font-size:38px;}
+    .settings-popover{right:-16px;}
   }
 </style>
 </head>
@@ -465,12 +557,30 @@
 <header>
   <div class="brand">
     <h1>Списки</h1>
-    <p>Встав рядки — кожен стане окремим пунктом</p>
+    <p><span class="sync-dot busy" id="syncDot"></span><span id="syncLabel">З'єднання з Firebase...</span></p>
   </div>
   <div class="toolbar">
     <button class="btn-ghost" id="exportBtn">Експорт</button>
     <button class="btn-ghost" id="importBtn">Імпорт</button>
     <input type="file" id="fileInput" accept="application/json">
+    <div class="settings-wrap">
+      <button class="btn-icon" id="settingsBtn" title="Оформлення">⚙</button>
+      <div class="settings-popover" id="settingsPopover">
+        <div class="settings-title">Колір акценту</div>
+        <div class="swatches">
+          <button class="swatch" data-accent="sage" style="background:#5F7A5A" title="Шавлія"></button>
+          <button class="swatch" data-accent="clay" style="background:#C17A5D" title="Теракота"></button>
+          <button class="swatch" data-accent="mustard" style="background:#B98B2E" title="Гірчиця"></button>
+          <button class="swatch" data-accent="plum" style="background:#7E5A93" title="Слива"></button>
+          <button class="swatch" data-accent="ocean" style="background:#4C7A9C" title="Небо"></button>
+        </div>
+        <div class="settings-title" style="margin-top:14px;">Тема</div>
+        <div class="mode-toggle">
+          <button class="mode-btn" data-mode="light">☀ Світла</button>
+          <button class="mode-btn" data-mode="dark">☾ Темна</button>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -517,37 +627,109 @@
   </div>
 </main>
 
-<script>
-const STORAGE_KEY = 'spysky_data_v2';
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+import {
+  getFirestore, doc, getDoc, setDoc, onSnapshot,
+  enableMultiTabIndexedDbPersistence
+} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAqKMRb5ppdUS5WJ-MBj-zEegkvZuAcS-0",
+  authDomain: "lists-9187d.firebaseapp.com",
+  projectId: "lists-9187d",
+  storageBucket: "lists-9187d.firebasestorage.app",
+  messagingSenderId: "568235496748",
+  appId: "1:568235496748:web:bab62b746a8a42ec95c889",
+  measurementId: "G-9T84GWPK9W"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const docRef = doc(db, "spysky", "data");
+
+try{ await enableMultiTabIndexedDbPersistence(db); }catch(e){ /* офлайн-кеш недоступний, це не критично */ }
+
+const SETTINGS_KEY = 'spysky_settings_v1';
 const HOUR = 60*60*1000;
 
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
 
-function loadData(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(!raw){
-      // спробувати мігрувати зі старої версії
-      const old = localStorage.getItem('spysky_data_v1');
-      if(old){
-        const arr = JSON.parse(old);
-        if(Array.isArray(arr)){
-          return { lists: arr.map(l=>({...l, archived:false, archivedAt:null})) };
-        }
-      }
-      return { lists: [] };
-    }
-    const parsed = JSON.parse(raw);
-    if(Array.isArray(parsed)) return { lists: parsed.map(l=>({...l, archived:false, archivedAt:null})) };
-    return parsed;
-  }catch(e){ return { lists: [] }; }
+function loadSettings(){
+  try{ return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || { accent:'sage', mode:'light' }; }
+  catch(e){ return { accent:'sage', mode:'light' }; }
 }
-function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function saveSettings(){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+function applySettings(){
+  document.documentElement.setAttribute('data-accent', settings.accent);
+  document.documentElement.setAttribute('data-mode', settings.mode);
+  document.querySelectorAll('.swatch').forEach(s=> s.classList.toggle('active', s.dataset.accent===settings.accent));
+  document.querySelectorAll('.mode-btn').forEach(b=> b.classList.toggle('active', b.dataset.mode===settings.mode));
+}
 
-let state = loadData();
+function setSyncStatus(mode, text){
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  dot.className = 'sync-dot ' + mode;
+  label.textContent = text;
+}
+
+let state = { lists: [] };
+let settings = loadSettings();
 let activeTab = 'board';
 let archiveSubTab = 'flat';
 let openNotes = new Set();
+let noteJustOpened = null;
+let cardFilters = {};
+let saveTimer = null;
+let ready = false;
+
+function saveData(){
+  clearTimeout(saveTimer);
+  setSyncStatus('busy', 'Збереження...');
+  saveTimer = setTimeout(()=>{
+    setDoc(docRef, state)
+      .then(()=> setSyncStatus('ok', 'Синхронізовано'))
+      .catch(err=>{
+        console.error('Firestore save error', err);
+        setSyncStatus('err', 'Немає з\'єднання — зміни збережуться, коли з\'явиться інтернет');
+      });
+  }, 250);
+}
+
+/* ---------- перше завантаження + жива синхронізація ---------- */
+
+async function initFirestore(){
+  try{
+    const snap = await getDoc(docRef);
+    if(snap.exists()){
+      const data = snap.data();
+      state = { lists: Array.isArray(data.lists) ? data.lists : [] };
+    } else {
+      state = { lists: [] };
+      await setDoc(docRef, state);
+    }
+    setSyncStatus('ok', 'Синхронізовано');
+  }catch(e){
+    console.error('Firestore load error', e);
+    setSyncStatus('err', 'Немає з\'єднання з Firebase');
+  }
+  ready = true;
+  render();
+
+  onSnapshot(docRef, (snap)=>{
+    if(snap.metadata.hasPendingWrites) return; // це наша ж локальна зміна, вже відображена
+    if(snap.exists()){
+      const data = snap.data();
+      state = { lists: Array.isArray(data.lists) ? data.lists : [] };
+      render();
+      setSyncStatus('ok', 'Оновлено з іншого пристрою');
+    }
+  }, (err)=>{
+    console.error('Firestore listen error', err);
+    setSyncStatus('err', 'Немає з\'єднання з Firebase');
+  });
+}
 
 function fmtDate(ts){ return new Date(ts).toLocaleDateString('uk-UA', {day:'numeric', month:'short'}); }
 function fmtDateTime(ts){ return new Date(ts).toLocaleString('uk-UA', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); }
@@ -560,6 +742,7 @@ function rotFor(id){
 function escapeHtml(str){
   return (str||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
+function truncate(str, n){ return str.length > n ? str.slice(0, n) + '…' : str; }
 
 /* ---------- дії зі списками ---------- */
 
@@ -572,7 +755,6 @@ function createList(title, rawText){
   saveData();
   render();
 }
-
 function addSingleItem(listId, text){
   const list = state.lists.find(l=>l.id===listId);
   if(!list) return;
@@ -582,7 +764,6 @@ function addSingleItem(listId, text){
   saveData();
   render();
 }
-
 function toggleItem(listId, itemId){
   const list = state.lists.find(l=>l.id===listId);
   const item = list.items.find(i=>i.id===itemId);
@@ -602,10 +783,11 @@ function updateItemText(listId, itemId, text){
   item.text = text;
   saveData();
 }
-function updateItemNote(listId, itemId, note){
+function saveNoteAndCollapse(listId, itemId, note){
   const list = state.lists.find(l=>l.id===listId);
   const item = list.items.find(i=>i.id===itemId);
   item.note = note;
+  openNotes.delete(itemId);
   saveData();
   render();
 }
@@ -614,7 +796,6 @@ function updateListTitle(listId, title){
   list.title = title || 'Без назви';
   saveData();
 }
-
 function archiveList(listId){
   const list = state.lists.find(l=>l.id===listId);
   list.archived = true;
@@ -643,11 +824,7 @@ function duplicateList(listId){
   const src = state.lists.find(l=>l.id===listId);
   const now = Date.now();
   const clone = {
-    id: uid(),
-    title: src.title,
-    createdAt: now,
-    archived:false,
-    archivedAt:null,
+    id: uid(), title: src.title, createdAt: now, archived:false, archivedAt:null,
     items: src.items.map(i=>({ id: uid(), text: i.text, checked:false, createdAt: now, note: i.note || '' }))
   };
   state.lists.unshift(clone);
@@ -658,9 +835,7 @@ function duplicateList(listId){
 function duplicateMerged(lists, groupTitle){
   const now = Date.now();
   const items = [];
-  lists.forEach(l=>{
-    l.items.forEach(i=> items.push({ id: uid(), text: i.text, checked:false, createdAt: now, note: i.note || '' }));
-  });
+  lists.forEach(l=> l.items.forEach(i=> items.push({ id: uid(), text: i.text, checked:false, createdAt: now, note: i.note || '' })));
   state.lists.unshift({ id: uid(), title: groupTitle, createdAt: now, archived:false, archivedAt:null, items });
   saveData();
   activeTab = 'board';
@@ -703,82 +878,97 @@ function buildCardHtml(list, opts){
   const stats = itemsStats(list.items);
   const rot = `transform:rotate(${rotFor(list.id)}deg)`;
 
-  let head, meta, statsLine, foot, itemsHtml;
-
-  if(readonly){
-    head = `<div class="card-head"><div class="card-title-static">${escapeHtml(list.title)}</div></div>`;
-  } else {
-    head = `<div class="card-head"><input class="card-title" value="${escapeHtml(list.title)}" data-list="${list.id}"></div>`;
-  }
+  const head = readonly
+    ? `<div class="card-head"><div class="card-title-static">${escapeHtml(list.title)}</div></div>`
+    : `<div class="card-head"><input class="card-title" value="${escapeHtml(list.title)}" data-list="${list.id}"></div>`;
 
   const dateLabel = readonly
-    ? `створено ${fmtDate(list.createdAt)} · в архів ${fmtDate(list.archivedAt)}`
-    : `створено ${fmtDate(list.createdAt)}`;
+    ? `створено ${fmtDateTime(list.createdAt)} · в архів ${fmtDateTime(list.archivedAt)}`
+    : `створено ${fmtDateTime(list.createdAt)}`;
 
-  meta = `<div class="card-meta"><span>${dateLabel}</span><span class="progress-tag">${stats.done}/${stats.total}</span></div>`;
+  const meta = `<div class="card-meta"><span>${dateLabel}</span><span class="progress-tag">${stats.done}/${stats.total}</span></div>`;
+  const statsLine = readonly
+    ? `<div class="stats-line">Виконано: <b>${stats.done}</b> · Не виконано: <span class="not-done">${stats.left}</span></div>`
+    : '';
 
-  if(readonly){
-    statsLine = `<div class="stats-line">Виконано: <b>${stats.done}</b> · Не виконано: <span class="not-done">${stats.left}</span></div>`;
-  } else {
-    statsLine = '';
+  let filterBar = '';
+  let itemsForDisplay = list.items;
+  if(!readonly){
+    const filter = cardFilters[list.id] || 'all';
+    filterBar = `
+      <div class="filter-bar">
+        <button class="filter-btn ${filter==='all'?'active':''}" data-filter="all" data-list="${list.id}">Усі <span>${stats.total}</span></button>
+        <button class="filter-btn ${filter==='unchecked'?'active':''}" data-filter="unchecked" data-list="${list.id}">Активні <span>${stats.left}</span></button>
+        <button class="filter-btn ${filter==='checked'?'active':''}" data-filter="checked" data-list="${list.id}">Виконано <span>${stats.done}</span></button>
+      </div>`;
+    if(filter==='checked') itemsForDisplay = list.items.filter(i=>i.checked);
+    else if(filter==='unchecked') itemsForDisplay = list.items.filter(i=>!i.checked);
   }
 
-  itemsHtml = list.items.map(item=>{
-    if(readonly){
+  let itemsHtml;
+  if(!itemsForDisplay.length){
+    itemsHtml = `<li class="empty-filter">Нічого немає за цим фільтром</li>`;
+  } else {
+    itemsHtml = itemsForDisplay.map(item=>{
+      if(readonly){
+        return `
+          <li class="item ${item.checked?'checked':''}">
+            <div class="item-row">
+              <div class="checkbox readonly ${item.checked?'checked':''}">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="item-body">
+                <div class="item-text-static">${escapeHtml(item.text)}</div>
+                ${item.note ? `<div class="item-sub"><span class="item-note-static">${escapeHtml(item.note)}</span></div>` : ''}
+              </div>
+            </div>
+          </li>`;
+      }
+      const noteOpen = openNotes.has(item.id);
+      let noteBlock = '';
+      if(noteOpen){
+        noteBlock = `<div class="note-box"><textarea placeholder="Деталі, кількість, посилання..." data-note="${item.id}" data-list="${list.id}">${escapeHtml(item.note)}</textarea></div>`;
+      } else if(item.note){
+        noteBlock = `<div class="note-preview" data-note-toggle="${item.id}">✎ ${escapeHtml(truncate(item.note, 80))}</div>`;
+      }
       return `
         <li class="item ${item.checked?'checked':''}">
           <div class="item-row">
-            <div class="checkbox readonly ${item.checked?'checked':''}">
+            <div class="checkbox ${item.checked?'checked':''}" data-toggle="${item.id}">
               <svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <div class="item-body">
-              <div class="item-text-static">${escapeHtml(item.text)}</div>
-              ${item.note ? `<div class="item-sub"><span class="item-note-static">${escapeHtml(item.note)}</span></div>` : ''}
+              <input class="item-text" value="${escapeHtml(item.text)}" data-item="${item.id}" data-list="${list.id}">
+              <div class="item-sub">
+                <span>${fmtDateTime(item.createdAt)}</span>
+                ${(!item.note && !noteOpen) ? `<button data-note-toggle="${item.id}">+ нотатка</button>` : ''}
+              </div>
+              ${noteBlock}
             </div>
+            <button class="item-del" data-del-item="${item.id}" data-list="${list.id}" title="Видалити">✕</button>
           </div>
         </li>`;
-    }
-    const noteOpen = openNotes.has(item.id);
-    return `
-      <li class="item ${item.checked?'checked':''}">
-        <div class="item-row">
-          <div class="checkbox ${item.checked?'checked':''}" data-toggle="${item.id}">
-            <svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </div>
-          <div class="item-body">
-            <input class="item-text" value="${escapeHtml(item.text)}" data-item="${item.id}" data-list="${list.id}">
-            <div class="item-sub">
-              <span>${fmtDateTime(item.createdAt)}</span>
-              <button class="${item.note ? 'has-note':''}" data-note-toggle="${item.id}">${item.note ? 'нотатка ✎' : '+ нотатка'}</button>
-            </div>
-            ${noteOpen ? `<div class="note-box"><textarea placeholder="Деталі, кількість, посилання..." data-note="${item.id}" data-list="${list.id}">${escapeHtml(item.note)}</textarea></div>` : ''}
-          </div>
-          <button class="item-del" data-del-item="${item.id}" data-list="${list.id}" title="Видалити">✕</button>
-        </div>
-      </li>`;
-  }).join('');
+    }).join('');
+  }
 
-  if(readonly){
-    foot = `
-      <div class="card-foot">
+  const foot = readonly
+    ? `<div class="card-foot">
         <button class="btn-small" data-restore="${list.id}">Відновити</button>
         <button class="btn-small" data-duplicate="${list.id}">Дублювати</button>
         <button class="btn-small danger" data-perm-delete="${list.id}">Видалити назавжди</button>
-      </div>`;
-  } else {
-    foot = `
-      <div class="quick-add"><input type="text" placeholder="Додати пункт і натиснути Enter" data-quickadd="${list.id}"></div>
+      </div>`
+    : `<div class="quick-add"><input type="text" placeholder="Додати пункт і натиснути Enter" data-quickadd="${list.id}"></div>
       <div class="quick-add-hint">Можна вставити кілька рядків одразу</div>
       <div class="card-foot">
         <button class="btn-small danger" data-archive-list="${list.id}">В архів</button>
       </div>`;
-  }
 
   return `
     <div class="card ${readonly?'readonly':''}" style="${rot}">
       ${head}
       ${meta}
       ${statsLine}
+      ${filterBar}
       <ul class="items">${itemsHtml}</ul>
       ${foot}
     </div>`;
@@ -825,6 +1015,8 @@ function buildSessionCardHtml(session){
 }
 
 function render(){
+  if(!ready) return;
+
   document.getElementById('tabBoard').classList.toggle('active', activeTab==='board');
   document.getElementById('tabArchive').classList.toggle('active', activeTab==='archive');
   document.getElementById('boardView').style.display = activeTab==='board' ? '' : 'none';
@@ -832,43 +1024,38 @@ function render(){
   document.getElementById('subtabs').style.display = activeTab==='archive' ? 'flex' : 'none';
   document.querySelectorAll('.subtab').forEach(el=> el.classList.toggle('active', el.dataset.subtab===archiveSubTab));
 
-  const archivedCount = state.lists.filter(l=>l.archived).length;
-  document.getElementById('archiveCount').textContent = archivedCount;
+  document.getElementById('archiveCount').textContent = state.lists.filter(l=>l.archived).length;
 
-  if(activeTab==='board'){
-    renderBoard();
-  } else {
-    renderArchive();
-  }
+  if(activeTab==='board') renderBoard(); else renderArchive();
 }
 
 function renderBoard(){
   const board = document.getElementById('board');
   const active = state.lists.filter(l=>!l.archived);
-  if(!active.length){
-    board.innerHTML = `<div class="empty" style="grid-column:1/-1;"><span>Поки що порожньо</span>Створи список вище — кожен рядок стане окремим пунктом.</div>`;
-  } else {
-    board.innerHTML = active.map(l=>buildCardHtml(l, {readonly:false})).join('');
-  }
+  board.innerHTML = active.length
+    ? active.map(l=>buildCardHtml(l, {readonly:false})).join('')
+    : `<div class="empty" style="grid-column:1/-1;"><span>Поки що порожньо</span>Створи список вище — кожен рядок стане окремим пунктом.</div>`;
   attachBoardHandlers();
+
+  if(noteJustOpened){
+    const ta = document.querySelector(`[data-note="${noteJustOpened}"]`);
+    if(ta){ ta.focus(); const v = ta.value; ta.value=''; ta.value=v; }
+    noteJustOpened = null;
+  }
 }
 
 function renderArchive(){
   const board = document.getElementById('archiveBoard');
   if(archiveSubTab==='flat'){
     const archived = state.lists.filter(l=>l.archived).slice().sort((a,b)=>b.archivedAt-a.archivedAt);
-    if(!archived.length){
-      board.innerHTML = `<div class="empty" style="grid-column:1/-1;"><span>В архіві порожньо</span>Списки потраплять сюди після натискання «В архів» або «Очистити все».</div>`;
-    } else {
-      board.innerHTML = archived.map(l=>buildCardHtml(l, {readonly:true})).join('');
-    }
+    board.innerHTML = archived.length
+      ? archived.map(l=>buildCardHtml(l, {readonly:true})).join('')
+      : `<div class="empty" style="grid-column:1/-1;"><span>В архіві порожньо</span>Списки потраплять сюди після «В архів» або «Очистити все».</div>`;
   } else {
     const sessions = getArchiveSessions();
-    if(!sessions.length){
-      board.innerHTML = `<div class="empty" style="grid-column:1/-1;"><span>Поки нічого об'єднувати</span>Списки, створені в межах однієї години, тут групуватимуться разом.</div>`;
-    } else {
-      board.innerHTML = sessions.map(buildSessionCardHtml).join('');
-    }
+    board.innerHTML = sessions.length
+      ? sessions.map(buildSessionCardHtml).join('')
+      : `<div class="empty" style="grid-column:1/-1;"><span>Поки нічого об'єднувати</span>Списки, створені в межах однієї години, групуватимуться тут разом.</div>`;
   }
   attachArchiveHandlers();
 }
@@ -886,6 +1073,9 @@ function attachBoardHandlers(){
   document.querySelectorAll('[data-archive-list]').forEach(el=>{
     el.onclick = ()=> archiveList(el.dataset.archiveList);
   });
+  document.querySelectorAll('[data-filter]').forEach(el=>{
+    el.onclick = ()=>{ cardFilters[el.dataset.list] = el.dataset.filter; render(); };
+  });
   document.querySelectorAll('.item-text').forEach(el=>{
     el.addEventListener('change', ()=> updateItemText(el.dataset.list, el.dataset.item, el.value));
     el.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); el.blur(); }});
@@ -897,12 +1087,14 @@ function attachBoardHandlers(){
   document.querySelectorAll('[data-note-toggle]').forEach(el=>{
     el.onclick = ()=>{
       const id = el.dataset.noteToggle;
-      if(openNotes.has(id)) openNotes.delete(id); else openNotes.add(id);
+      openNotes.add(id);
+      noteJustOpened = id;
       render();
     };
   });
   document.querySelectorAll('[data-note]').forEach(el=>{
-    el.addEventListener('change', ()=> updateItemNote(el.dataset.list, el.dataset.note, el.value));
+    el.addEventListener('blur', ()=> saveNoteAndCollapse(el.dataset.list, el.dataset.note, el.value));
+    el.addEventListener('keydown', e=>{ if(e.key==='Escape'){ el.blur(); } });
   });
   document.querySelectorAll('[data-quickadd]').forEach(el=>{
     el.addEventListener('keydown', e=>{
@@ -922,15 +1114,9 @@ function attachBoardHandlers(){
 }
 
 function attachArchiveHandlers(){
-  document.querySelectorAll('[data-restore]').forEach(el=>{
-    el.onclick = ()=> restoreList(el.dataset.restore);
-  });
-  document.querySelectorAll('[data-duplicate]').forEach(el=>{
-    el.onclick = ()=> duplicateList(el.dataset.duplicate);
-  });
-  document.querySelectorAll('[data-perm-delete]').forEach(el=>{
-    el.onclick = ()=> permanentDelete(el.dataset.permDelete);
-  });
+  document.querySelectorAll('[data-restore]').forEach(el=>{ el.onclick = ()=> restoreList(el.dataset.restore); });
+  document.querySelectorAll('[data-duplicate]').forEach(el=>{ el.onclick = ()=> duplicateList(el.dataset.duplicate); });
+  document.querySelectorAll('[data-perm-delete]').forEach(el=>{ el.onclick = ()=> permanentDelete(el.dataset.permDelete); });
   document.querySelectorAll('[data-duplicate-group]').forEach(el=>{
     el.onclick = ()=>{
       const ids = JSON.parse(el.dataset.duplicateGroup);
@@ -961,13 +1147,28 @@ listItemsInput.addEventListener('keydown', e=>{
 
 /* ---------- вкладки ---------- */
 
-document.querySelectorAll('.tab').forEach(el=>{
-  el.onclick = ()=>{ activeTab = el.dataset.tab; render(); };
-});
-document.querySelectorAll('.subtab').forEach(el=>{
-  el.onclick = ()=>{ archiveSubTab = el.dataset.subtab; render(); };
-});
+document.querySelectorAll('.tab').forEach(el=>{ el.onclick = ()=>{ activeTab = el.dataset.tab; render(); }; });
+document.querySelectorAll('.subtab').forEach(el=>{ el.onclick = ()=>{ archiveSubTab = el.dataset.subtab; render(); }; });
 document.getElementById('clearAllBtn').onclick = clearAllToArchive;
+
+/* ---------- налаштування оформлення ---------- */
+
+document.getElementById('settingsBtn').onclick = (e)=>{
+  e.stopPropagation();
+  document.getElementById('settingsPopover').classList.toggle('open');
+};
+document.addEventListener('click', (e)=>{
+  const pop = document.getElementById('settingsPopover');
+  if(pop.classList.contains('open') && !pop.contains(e.target) && e.target.id !== 'settingsBtn'){
+    pop.classList.remove('open');
+  }
+});
+document.querySelectorAll('.swatch').forEach(s=>{
+  s.onclick = ()=>{ settings.accent = s.dataset.accent; saveSettings(); applySettings(); };
+});
+document.querySelectorAll('.mode-btn').forEach(b=>{
+  b.onclick = ()=>{ settings.mode = b.dataset.mode; saveSettings(); applySettings(); };
+});
 
 /* ---------- експорт / імпорт ---------- */
 
@@ -1005,7 +1206,8 @@ fileInput.addEventListener('change', ()=>{
   fileInput.value = '';
 });
 
-render();
+applySettings();
+initFirestore();
 </script>
 </body>
 </html>
